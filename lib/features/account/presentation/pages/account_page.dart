@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/breakpoints.dart';
 import '../../../../core/navigation/notifications.dart';
@@ -241,12 +242,28 @@ class AccountPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 18),
                           // Version
-                          Text(
-                            'Version 1.0 (Beta 3)',
-                            style: TextStyle(
-                              color: Colors.grey[400],
-                              fontSize: 13,
-                            ),
+                          FutureBuilder<PackageInfo>(
+                            future: PackageInfo.fromPlatform(),
+                            builder: (context, snapshot) {
+                              if (snapshot.hasData) {
+                                final String version =
+                                    snapshot.data!.version; // "1.0.0"
+                                final String buildNumber =
+                                    snapshot.data!.buildNumber; // "1"
+
+                                return Text(
+                                  // Format: "Version 1.0.0 (Build 1) Beta"
+                                  'Version $version (Build $buildNumber) Beta',
+                                  style: TextStyle(
+                                    color: Colors.grey[400],
+                                    fontSize: 13,
+                                  ),
+                                );
+                              } else {
+                                // Loading state (kosong atau teks placeholder)
+                                return const SizedBox.shrink();
+                              }
+                            },
                           ),
                           const SizedBox(height: 10),
                         ],
